@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Checker - AI-Powered Text Correction</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+        
+        .text-area-focus:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            border-color: #3b82f6;
+        }
+        
+        .loading-spinner {
+            border: 3px solid rgba(59, 130, 246, 0.3);
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .pulse-glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            animation: pulseGlow 2s infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(59, 130, 246, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.5); }
+        }
+        
+        .word-count {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        
+        .correction-highlight {
+            background: linear-gradient(120deg, rgba(34, 197, 94, 0.2) 0%, rgba(34, 197, 94, 0.1) 100%);
+            border-left: 3px solid #22c55e;
+            padding-left: 0.5rem;
+        }
+        
+        /* Custom scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg text-gray-100">
+    <!-- Header -->
+    <header class="py-6 mb-8">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-center gap-3">
+                <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+                    <i class="fas fa-spell-check text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+                        Grammar Checker
+                    </h1>
+                    <p class="text-gray-400 text-sm">AI-powered grammar and spelling correction</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container mx-auto px-4 pb-8">
+        <!-- API Key Section has been removed -->
+
+        <!-- Main Content - Two Column Layout -->
+        <div class="grid lg:grid-cols-2 gap-6 h-[600px]">
+            <!-- Left Column - Input -->
+            <div class="glass-effect rounded-xl p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-semibold flex items-center gap-2">
+                        <i class="fas fa-edit text-blue-400"></i>
+                        Original Text
+                    </h2>
+                    <div class="flex items-center gap-3">
+                        <span class="word-count" id="inputWordCount">0 words</span>
+                        <button 
+                            id="clearInputBtn"
+                            class="text-gray-400 hover:text-red-400 transition-colors"
+                            title="Clear input"
+                        >
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <textarea 
+                    id="inputText" 
+                    placeholder="Paste your text here to check for grammar and spelling mistakes..."
+                    class="flex-1 w-full p-4 bg-slate-800 border border-slate-600 rounded-lg text-gray-100 placeholder-gray-400 resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-area-focus custom-scrollbar"
+                    rows="20"
+                ></textarea>
+                
+                <div class="mt-4 text-xs text-gray-500">
+                    <i class="fas fa-lightbulb mr-1"></i>
+                    Tip: The AI will correct grammar, spelling, and punctuation while preserving your original meaning and tone.
+                </div>
+            </div>
+
+            <!-- Center Controls -->
+            <div class="lg:hidden flex justify-center my-4">
+                <button 
+                    id="checkGrammarBtn"
+                    class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-4 px-8 rounded-lg transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center gap-3 shadow-lg"
+                >
+                    <i class="fas fa-magic"></i>
+                    <span id="checkBtnText">Check Grammar</span>
+                    <div id="checkBtnLoader" class="loading-spinner hidden"></div>
+                </button>
+            </div>
+
+            <!-- Right Column - Output -->
+            <div class="glass-effect rounded-xl p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-semibold flex items-center gap-2">
+                        <i class="fas fa-check-circle text-green-400"></i>
+                        Corrected Text
+                    </h2>
+                    <div class="flex items-center gap-3">
+                        <span class="word-count" id="outputWordCount">0 words</span>
+                        <button 
+                            id="copyBtn"
+                            class="text-gray-400 hover:text-green-400 transition-colors disabled:opacity-50"
+                            title="Copy corrected text"
+                            disabled
+                        >
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <button 
+                            id="clearOutputBtn"
+                            class="text-gray-400 hover:text-red-400 transition-colors disabled:opacity-50"
+                            title="Clear output"
+                            disabled
+                        >
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div 
+                    id="outputText"
+                    class="flex-1 w-full p-4 bg-slate-800 border border-slate-600 rounded-lg text-gray-100 overflow-y-auto custom-scrollbar min-h-[200px]"
+                >
+                    <div class="flex flex-col items-center justify-center h-full text-gray-500 text-center">
+                        <i class="fas fa-arrow-left text-4xl mb-4 opacity-50"></i>
+                        <p class="text-lg font-medium mb-2">Ready to check your grammar</p>
+                        <p class="text-sm">Enter your text and click "Check Grammar" to get started</p>
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-xs text-gray-500">
+                    <i class="fas fa-robot mr-1"></i>
+                    <span id="statusText">Waiting for input...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Desktop Check Button -->
+        <div class="hidden lg:flex justify-center mt-6">
+            <button 
+                id="checkGrammarBtnDesktop"
+                class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-4 px-8 rounded-lg transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center gap-3 shadow-lg"
+            >
+                <i class="fas fa-magic"></i>
+                <span id="checkBtnTextDesktop">Check Grammar</span>
+                <div id="checkBtnLoaderDesktop" class="loading-spinner hidden"></div>
+            </button>
+        </div>
+
+        <!-- Error Display -->
+        <div id="errorAlert" class="mt-6 glass-effect rounded-xl p-4 border-l-4 border-red-500 hidden">
+            <div class="flex items-start">
+                <i class="fas fa-exclamation-triangle text-red-400 mt-1 mr-3"></i>
+                <div>
+                    <h3 class="font-semibold text-red-400">Error</h3>
+                    <p id="errorMessage" class="text-gray-300 mt-1"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Success Display -->
+        <div id="successAlert" class="mt-6 glass-effect rounded-xl p-4 border-l-4 border-green-500 hidden">
+            <div class="flex items-start">
+                <i class="fas fa-check-circle text-green-400 mt-1 mr-3"></i>
+                <div>
+                    <h3 class="font-semibold text-green-400">Success</h3>
+                    <p id="successMessage" class="text-gray-300 mt-1"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-6 text-center text-gray-400 border-t border-gray-800">
+        <p class="text-sm">
+            <i class="fas fa-robot mr-1"></i>
+            Powered by Google Gemini AI • 
+            <i class="fas fa-shield-alt mr-1"></i>
+            Your text is processed securely and not stored
+        </p>
+    </footer>
+
+    <script>
+        // --- IMPORTANT: Paste your Gemini API Key here ---
+        const GEMINI_API_KEY = 'YOUR_GEMINI_API_KEY_HERE';
+
+        /**
+         * Grammar Checker Application
+         * Uses Gemini AI to correct grammar, spelling, and punctuation
+         */
+        class GrammarChecker {
+            constructor() {
+                this.initializeElements();
+                this.bindEvents();
+            }
+
+            /**
+             * Initialize DOM elements
+             */
+            initializeElements() {
+                // Input elements
+                this.inputText = document.getElementById('inputText');
+                this.inputWordCount = document.getElementById('inputWordCount');
+                this.clearInputBtn = document.getElementById('clearInputBtn');
+                
+                // Output elements
+                this.outputText = document.getElementById('outputText');
+                this.outputWordCount = document.getElementById('outputWordCount');
+                this.copyBtn = document.getElementById('copyBtn');
+                this.clearOutputBtn = document.getElementById('clearOutputBtn');
+                
+                // Control buttons (both mobile and desktop)
+                this.checkGrammarBtn = document.getElementById('checkGrammarBtn');
+                this.checkGrammarBtnDesktop = document.getElementById('checkGrammarBtnDesktop');
+                this.checkBtnText = document.getElementById('checkBtnText');
+                this.checkBtnTextDesktop = document.getElementById('checkBtnTextDesktop');
+                this.checkBtnLoader = document.getElementById('checkBtnLoader');
+                this.checkBtnLoaderDesktop = document.getElementById('checkBtnLoaderDesktop');
+                
+                // Status and alerts
+                this.statusText = document.getElementById('statusText');
+                this.errorAlert = document.getElementById('errorAlert');
+                this.errorMessage = document.getElementById('errorMessage');
+                this.successAlert = document.getElementById('successAlert');
+                this.successMessage = document.getElementById('successMessage');
+            }
+
+            /**
+             * Bind event listeners
+             */
+            bindEvents() {
+                // Input events
+                this.inputText.addEventListener('input', () => this.updateWordCount());
+                this.clearInputBtn.addEventListener('click', () => this.clearInput());
+                
+                // Output events
+                this.copyBtn.addEventListener('click', () => this.copyOutput());
+                this.clearOutputBtn.addEventListener('click', () => this.clearOutput());
+                
+                // Check grammar buttons (both mobile and desktop)
+                this.checkGrammarBtn.addEventListener('click', () => this.checkGrammar());
+                this.checkGrammarBtnDesktop.addEventListener('click', () => this.checkGrammar());
+                
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey || e.metaKey) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            this.checkGrammar();
+                        }
+                    }
+                });
+            }
+
+            /**
+             * Update word count for input text
+             */
+            updateWordCount() {
+                const text = this.inputText.value.trim();
+                const wordCount = text ? text.split(/\s+/).length : 0;
+                this.inputWordCount.textContent = `${wordCount} words`;
+            }
+
+            /**
+             * Clear input textarea
+             */
+            clearInput() {
+                this.inputText.value = '';
+                this.updateWordCount();
+                this.hideAlerts();
+            }
+
+            /**
+             * Clear output div
+             */
+            clearOutput() {
+                this.outputText.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-gray-500 text-center">
+                        <i class="fas fa-arrow-left text-4xl mb-4 opacity-50"></i>
+                        <p class="text-lg font-medium mb-2">Ready to check your grammar</p>
+                        <p class="text-sm">Enter your text and click "Check Grammar" to get started</p>
+                    </div>
+                `;
+                this.outputWordCount.textContent = '0 words';
+                this.copyBtn.disabled = true;
+                this.clearOutputBtn.disabled = true;
+                this.statusText.textContent = 'Waiting for input...';
+                this.hideAlerts();
+            }
+
+            /**
+             * Copy corrected text to clipboard
+             */
+            async copyOutput() {
+                try {
+                    const textToCopy = this.outputText.textContent;
+                    await navigator.clipboard.writeText(textToCopy);
+                    
+                    const originalIcon = this.copyBtn.innerHTML;
+                    this.copyBtn.innerHTML = '<i class="fas fa-check text-green-400"></i>';
+                    
+                    setTimeout(() => {
+                        this.copyBtn.innerHTML = originalIcon;
+                    }, 2000);
+                    
+                    this.showSuccess('Text copied to clipboard successfully!');
+                } catch (error) {
+                    this.showError('Failed to copy text to clipboard.');
+                }
+            }
+
+            /**
+             * Main function to check grammar using Gemini AI
+             */
+            async checkGrammar() {
+                const inputText = this.inputText.value.trim();
+
+                // Validation
+                if (!GEMINI_API_KEY || GEMINI_API_KEY === 'YOUR_GEMINI_API_KEY_HERE') {
+                    this.showError('API Key is not configured. Please edit the HTML file to add your key.');
+                    return;
+                }
+
+                if (!inputText) {
+                    this.showError('Please enter some text to check.');
+                    return;
+                }
+
+                if (inputText.length > 10000) {
+                    this.showError('Text is too long. Please limit to 10,000 characters.');
+                    return;
+                }
+
+                this.setLoading(true);
+                this.hideAlerts();
+
+                try {
+                    const correctedText = await this.callGeminiAPI(inputText);
+                    this.displayCorrectedText(correctedText);
+                    this.showSuccess('Grammar check completed successfully!');
+                } catch (error) {
+                    console.error('Grammar check error:', error);
+                    this.showError(error.message || 'Failed to check grammar. Please try again.');
+                } finally {
+                    this.setLoading(false);
+                }
+            }
+
+            /**
+             * Call Gemini API for grammar correction
+             */
+            async callGeminiAPI(text) {
+                const prompt = `Correct the grammar, spelling, and punctuation in the following text without changing its meaning or tone. Only return the corrected text. Text: ${text}`;
+
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: prompt
+                            }]
+                        }],
+                        generationConfig: {
+                            temperature: 0.1,
+                            maxOutputTokens: 8192,
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    if (response.status === 400) {
+                        throw new Error('Invalid API key or request format. Please check your Gemini API key.');
+                    } else if (response.status === 429) {
+                        throw new Error('API rate limit exceeded. Please try again in a few moments.');
+                    } else if (response.status === 403) {
+                        throw new Error('API key does not have permission to access this service.');
+                    } else {
+                        throw new Error(errorData.error?.message || `API request failed with status ${response.status}`);
+                    }
+                }
+
+                const data = await response.json();
+                
+                if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
+                    throw new Error('Invalid response from Gemini API. Please try again.');
+                }
+
+                const correctedText = data.candidates[0].content.parts[0].text.trim();
+                
+                if (!correctedText) {
+                    throw new Error('No corrected text received. Please try again.');
+                }
+
+                return correctedText;
+            }
+
+            /**
+             * Display the corrected text in the output area
+             */
+            displayCorrectedText(correctedText) {
+                this.outputText.innerHTML = '';
+                
+                const textElement = document.createElement('div');
+                textElement.className = 'correction-highlight rounded-lg p-4 slide-in';
+                textElement.textContent = correctedText;
+                
+                this.outputText.appendChild(textElement);
+                
+                const wordCount = correctedText.split(/\s+/).length;
+                this.outputWordCount.textContent = `${wordCount} words`;
+                
+                this.copyBtn.disabled = false;
+                this.clearOutputBtn.disabled = false;
+                
+                this.statusText.textContent = 'Grammar check completed!';
+            }
+
+            /**
+             * Set loading state for buttons
+             */
+            setLoading(isLoading) {
+                const buttons = [this.checkGrammarBtn, this.checkGrammarBtnDesktop];
+                const texts = [this.checkBtnText, this.checkBtnTextDesktop];
+                const loaders = [this.checkBtnLoader, this.checkBtnLoaderDesktop];
+
+                buttons.forEach((btn, index) => {
+                    if (btn) {
+                        btn.disabled = isLoading;
+                        
+                        if (isLoading) {
+                            texts[index].textContent = 'Checking...';
+                            loaders[index].classList.remove('hidden');
+                            this.statusText.textContent = 'Analyzing your text...';
+                        } else {
+                            texts[index].textContent = 'Check Grammar';
+                            loaders[index].classList.add('hidden');
+                        }
+                    }
+                });
+            }
+
+            /**
+             * Show error message
+             */
+            showError(message) {
+                this.errorMessage.textContent = message;
+                this.errorAlert.classList.remove('hidden');
+                this.successAlert.classList.add('hidden');
+                
+                setTimeout(() => {
+                    this.hideAlerts();
+                }, 8000);
+            }
+
+            /**
+             * Show success message
+             */
+            showSuccess(message) {
+                this.successMessage.textContent = message;
+                this.successAlert.classList.remove('hidden');
+                this.errorAlert.classList.add('hidden');
+                
+                setTimeout(() => {
+                    this.hideAlerts();
+                }, 5000);
+            }
+
+            /**
+             * Hide all alert messages
+             */
+            hideAlerts() {
+                this.errorAlert.classList.add('hidden');
+                this.successAlert.classList.add('hidden');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new GrammarChecker();
+        });
+    </script>
+</body>
+</html>
