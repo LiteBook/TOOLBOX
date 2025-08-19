@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Minifier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom scrollbar for dark theme */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: #374151;
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: #6b7280;
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+        
+        /* Smooth transitions */
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+        
+        /* Button animations */
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(107, 114, 128, 0.2);
+        }
+        
+        /* Glow effect for textareas */
+        textarea:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2), 0 0 20px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Header gradient */
+        .header-gradient {
+            background: linear-gradient(135deg, #1f2937, #374151, #4b5563);
+        }
+        
+        /* Statistics cards animation */
+        .stats-card {
+            background: linear-gradient(145deg, #374151, #4b5563);
+            transition: all 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Progress bar animation */
+        .progress-bar {
+            transition: width 0.8s ease-in-out;
+        }
+        
+        /* Pulse animation for active elements */
+        @keyframes pulse-blue {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+        }
+        
+        .pulse-active {
+            animation: pulse-blue 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="header-gradient shadow-2xl border-b border-gray-700">
+        <div class="container mx-auto px-6 py-8">
+            <div class="text-center">
+                <h1 class="text-5xl font-bold bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 bg-clip-text text-transparent mb-4">
+                    <i class="fas fa-compress-alt mr-4"></i>HTML Minifier
+                </h1>
+                <p class="text-gray-300 text-xl max-w-2xl mx-auto">
+                    Optimize your HTML code by removing unnecessary whitespace, comments, and redundant characters
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Statistics Dashboard -->
+        <div class="grid md:grid-cols-4 gap-6 mb-8">
+            <div class="stats-card rounded-xl p-6 border border-gray-600">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm font-medium">Original Size</p>
+                        <p class="text-2xl font-bold text-blue-400" id="originalSize">0 B</p>
+                    </div>
+                    <i class="fas fa-file-code text-blue-400 text-2xl"></i>
+                </div>
+            </div>
+            
+            <div class="stats-card rounded-xl p-6 border border-gray-600">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm font-medium">Minified Size</p>
+                        <p class="text-2xl font-bold text-emerald-400" id="minifiedSize">0 B</p>
+                    </div>
+                    <i class="fas fa-compress text-emerald-400 text-2xl"></i>
+                </div>
+            </div>
+            
+            <div class="stats-card rounded-xl p-6 border border-gray-600">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm font-medium">Bytes Saved</p>
+                        <p class="text-2xl font-bold text-purple-400" id="bytesSaved">0 B</p>
+                    </div>
+                    <i class="fas fa-save text-purple-400 text-2xl"></i>
+                </div>
+            </div>
+            
+            <div class="stats-card rounded-xl p-6 border border-gray-600">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm font-medium">Reduction</p>
+                        <p class="text-2xl font-bold text-pink-400" id="reductionPercent">0%</p>
+                    </div>
+                    <i class="fas fa-chart-line text-pink-400 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-8">
+            <div class="bg-gray-800 rounded-full h-3 overflow-hidden border border-gray-600">
+                <div id="progressBar" class="progress-bar h-full bg-gradient-to-r from-blue-500 to-purple-500 w-0"></div>
+            </div>
+        </div>
+
+        <!-- Minifier Interface -->
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Input Column -->
+            <div class="space-y-6">
+                <div class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 overflow-hidden">
+                    <div class="bg-gradient-to-r from-gray-750 to-gray-700 px-6 py-4 border-b border-gray-600">
+                        <h2 class="text-xl font-semibold text-gray-200 flex items-center">
+                            <i class="fas fa-code mr-3 text-blue-400"></i>Original HTML
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        <textarea 
+                            id="inputHtml" 
+                            class="w-full h-96 bg-gray-900 border border-gray-600 rounded-lg p-4 text-gray-100 placeholder-gray-400 focus:border-blue-500 focus:outline-none transition-all resize-none font-mono text-sm leading-relaxed"
+                            placeholder="Paste your HTML code here...
+
+Example:
+<!DOCTYPE html>
+<html>
+    <head>
+        <!-- This is a comment -->
+        <title>My Page</title>
+    </head>
+    <body>
+        <div class='container'>
+            <h1>  Hello World!  </h1>
+        </div>
+    </body>
+</html>"
+                        ></textarea>
+                        <div class="mt-4 flex justify-between items-center text-sm">
+                            <div class="text-gray-400">
+                                <span id="inputLines">0 lines</span> • <span id="inputChars">0 characters</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button id="loadSample" class="text-blue-400 hover:text-blue-300 transition-colors">
+                                    <i class="fas fa-file-import mr-1"></i>Load Sample
+                                </button>
+                                <button id="clearInput" class="text-red-400 hover:text-red-300 transition-colors">
+                                    <i class="fas fa-trash mr-1"></i>Clear
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Minification Options -->
+                <div class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 overflow-hidden">
+                    <div class="bg-gradient-to-r from-gray-750 to-gray-700 px-6 py-4 border-b border-gray-600">
+                        <h3 class="text-lg font-semibold text-gray-200 flex items-center">
+                            <i class="fas fa-cogs mr-3 text-purple-400"></i>Minification Options
+                        </h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <label class="flex items-center cursor-pointer">
+                            <input type="checkbox" id="removeComments" checked class="sr-only">
+                            <div class="toggle-switch relative">
+                                <div class="block bg-gray-600 w-12 h-6 rounded-full"></div>
+                                <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition transform"></div>
+                            </div>
+                            <span class="ml-3 text-gray-300">Remove HTML comments</span>
+                        </label>
+                        
+                        <label class="flex items-center cursor-pointer">
+                            <input type="checkbox" id="removeWhitespace" checked class="sr-only">
+                            <div class="toggle-switch relative">
+                                <div class="block bg-gray-600 w-12 h-6 rounded-full"></div>
+                                <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition transform"></div>
+                            </div>
+                            <span class="ml-3 text-gray-300">Remove extra whitespace</span>
+                        </label>
+                        
+                        <label class="flex items-center cursor-pointer">
+                            <input type="checkbox" id="removeLineBreaks" checked class="sr-only">
+                            <div class="toggle-switch relative">
+                                <div class="block bg-gray-600 w-12 h-6 rounded-full"></div>
+                                <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition transform"></div>
+                            </div>
+                            <span class="ml-3 text-gray-300">Remove line breaks</span>
+                        </label>
+                        
+                        <label class="flex items-center cursor-pointer">
+                            <input type="checkbox" id="preservePreTags" checked class="sr-only">
+                            <div class="toggle-switch relative">
+                                <div class="block bg-gray-600 w-12 h-6 rounded-full"></div>
+                                <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition transform"></div>
+                            </div>
+                            <span class="ml-3 text-gray-300">Preserve &lt;pre&gt; tag content</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Column -->
+            <div class="space-y-6">
+                <div class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 overflow-hidden">
+                    <div class="bg-gradient-to-r from-gray-750 to-gray-700 px-6 py-4 border-b border-gray-600">
+                        <h2 class="text-xl font-semibold text-gray-200 flex items-center">
+                            <i class="fas fa-compress mr-3 text-emerald-400"></i>Minified HTML
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        <textarea 
+                            id="outputHtml" 
+                            readonly
+                            class="w-full h-96 bg-gray-900 border border-gray-600 rounded-lg p-4 text-gray-100 placeholder-gray-400 resize-none font-mono text-sm leading-relaxed cursor-text"
+                            placeholder="Minified HTML will appear here..."
+                        ></textarea>
+                        <div class="mt-4 flex justify-between items-center text-sm">
+                            <div class="text-gray-400">
+                                <span id="outputLines">0 lines</span> • <span id="outputChars">0 characters</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button id="copyOutput" class="btn-secondary bg-gray-700 hover:bg-gray-600 text-gray-200 px-4 py-2 rounded-lg transition-all flex items-center gap-2">
+                                    <i class="fas fa-copy"></i>Copy
+                                </button>
+                                <button id="clearOutput" class="text-red-400 hover:text-red-300 transition-colors px-4 py-2">
+                                    <i class="fas fa-trash mr-1"></i>Clear
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Panel -->
+                <div class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 overflow-hidden">
+                    <div class="p-6">
+                        <button 
+                            id="minifyBtn" 
+                            class="btn-primary w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white py-4 px-8 rounded-xl font-bold text-lg transition-all shadow-lg flex items-center justify-center gap-3"
+                        >
+                            <i class="fas fa-compress-arrows-alt text-xl"></i>
+                            <span>Minify HTML</span>
+                        </button>
+                        
+                        <div class="mt-4 text-center">
+                            <p class="text-gray-400 text-sm">
+                                <i class="fas fa-keyboard mr-1"></i>
+                                Keyboard shortcut: <kbd class="bg-gray-700 px-2 py-1 rounded text-xs">Ctrl+Enter</kbd>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Operations -->
+                <div class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 overflow-hidden">
+                    <div class="bg-gradient-to-r from-gray-750 to-gray-700 px-6 py-4 border-b border-gray-600">
+                        <h3 class="text-lg font-semibold text-gray-200 flex items-center">
+                            <i class="fas fa-file-export mr-3 text-orange-400"></i>File Operations
+                        </h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-2 gap-4">
+                            <button id="downloadBtn" class="btn-secondary bg-gray-700 hover:bg-gray-600 text-gray-200 py-3 px-4 rounded-lg transition-all flex items-center justify-center gap-2">
+                                <i class="fas fa-download"></i>
+                                <span>Download</span>
+                            </button>
+                            <label for="fileInput" class="btn-secondary bg-gray-700 hover:bg-gray-600 text-gray-200 py-3 px-4 rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                <i class="fas fa-upload"></i>
+                                <span>Upload</span>
+                                <input type="file" id="fileInput" accept=".html,.htm" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Minification Tips -->
+        <div class="mt-12 max-w-4xl mx-auto">
+            <div class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 overflow-hidden">
+                <div class="bg-gradient-to-r from-gray-750 to-gray-700 px-6 py-4 border-b border-gray-600">
+                    <h3 class="text-xl font-semibold text-gray-200 flex items-center">
+                        <i class="fas fa-lightbulb mr-3 text-yellow-400"></i>Minification Tips
+                    </h3>
+                </div>
+                <div class="p-6">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="font-semibold text-blue-400 mb-3">What gets removed:</h4>
+                            <ul class="space-y-2 text-sm text-gray-300">
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-check text-emerald-400 mt-1 text-xs"></i>
+                                    HTML comments and CDATA sections
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-check text-emerald-400 mt-1 text-xs"></i>
+                                    Unnecessary whitespace between tags
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-check text-emerald-400 mt-1 text-xs"></i>
+                                    Line breaks and excessive tabs/spaces
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-check text-emerald-400 mt-1 text-xs"></i>
+                                    Multiple consecutive whitespace characters
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-emerald-400 mb-3">What gets preserved:</h4>
+                            <ul class="space-y-2 text-sm text-gray-300">
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-shield-alt text-blue-400 mt-1 text-xs"></i>
+                                    Content inside &lt;pre&gt; and &lt;textarea&gt; tags
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-shield-alt text-blue-400 mt-1 text-xs"></i>
+                                    Meaningful whitespace in text content
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-shield-alt text-blue-400 mt-1 text-xs"></i>
+                                    All HTML functionality and structure
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <i class="fas fa-shield-alt text-blue-400 mt-1 text-xs"></i>
+                                    CSS and JavaScript code blocks
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 py-6 mt-12">
+        <div class="container mx-auto px-6 text-center text-gray-400">
+            <p><i class="fas fa-code mr-2"></i>HTML Minifier - Optimize your code for better performance</p>
+        </div>
+    </footer>
+
+    <script>
+        // Get DOM elements
+        const inputHtml = document.getElementById('inputHtml');
+        const outputHtml = document.getElementById('outputHtml');
+        const minifyBtn = document.getElementById('minifyBtn');
+        const copyOutputBtn = document.getElementById('copyOutput');
+        const clearInputBtn = document.getElementById('clearInput');
+        const clearOutputBtn = document.getElementById('clearOutput');
+        const loadSampleBtn = document.getElementById('loadSample');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const fileInput = document.getElementById('fileInput');
+        
+        // Option checkboxes
+        const removeCommentsCheck = document.getElementById('removeComments');
+        const removeWhitespaceCheck = document.getElementById('removeWhitespace');
+        const removeLineBreaksCheck = document.getElementById('removeLineBreaks');
+        const preservePreTagsCheck = document.getElementById('preservePreTags');
+        
+        // Statistics elements
+        const originalSizeEl = document.getElementById('originalSize');
+        const minifiedSizeEl = document.getElementById('minifiedSize');
+        const bytesSavedEl = document.getElementById('bytesSaved');
+        const reductionPercentEl = document.getElementById('reductionPercent');
+        const progressBar = document.getElementById('progressBar');
+        
+        // Character count elements
+        const inputLines = document.getElementById('inputLines');
+        const inputChars = document.getElementById('inputChars');
+        const outputLines = document.getElementById('outputLines');
+        const outputChars = document.getElementById('outputChars');
+
+        // Format bytes function
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        // Update character counts
+        function updateCounts() {
+            const inputText = inputHtml.value;
+            const outputText = outputHtml.value;
+            
+            inputLines.textContent = `${inputText.split('\n').length} lines`;
+            inputChars.textContent = `${inputText.length} characters`;
+            outputLines.textContent = `${outputText.split('\n').length} lines`;
+            outputChars.textContent = `${outputText.length} characters`;
+        }
+
+        // Update statistics
+        function updateStats(originalSize, minifiedSize) {
+            const saved = originalSize - minifiedSize;
+            const reduction = originalSize > 0 ? (saved / originalSize * 100) : 0;
+            
+            originalSizeEl.textContent = formatBytes(originalSize);
+            minifiedSizeEl.textContent = formatBytes(minifiedSize);
+            bytesSavedEl.textContent = formatBytes(saved);
+            reductionPercentEl.textContent = `${reduction.toFixed(1)}%`;
+            
+            // Update progress bar
+            progressBar.style.width = `${reduction}%`;
+        }
+
+        // HTML Minification function
+        function minifyHtml(html) {
+            let minified = html;
+            
+            // Store content of <pre>, <textarea>, <script>, and <style> tags to preserve formatting
+            const preservedContent = [];
+            if (preservePreTagsCheck.checked) {
+                const preserveTags = ['pre', 'textarea', 'script', 'style'];
+                preserveTags.forEach((tag, index) => {
+                    const regex = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'gi');
+                    minified = minified.replace(regex, (match) => {
+                        const placeholder = `__PRESERVE_${index}_${preservedContent.length}__`;
+                        preservedContent.push(match);
+                        return placeholder;
+                    });
+                });
+            }
+
+            // Remove HTML comments
+            if (removeCommentsCheck.checked) {
+                minified = minified.replace(/<!--[\s\S]*?-->/g, '');
+            }
+
+            // Remove CDATA sections (but preserve content)
+            minified = minified.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+
+            // Remove line breaks and normalize whitespace
+            if (removeLineBreaksCheck.checked) {
+                minified = minified.replace(/\r?\n/g, ' ');
+                minified = minified.replace(/\t/g, ' ');
+            }
+
+            // Remove extra whitespace
+            if (removeWhitespaceCheck.checked) {
+                // Remove whitespace between tags
+                minified = minified.replace(/>\s+</g, '><');
+                // Collapse multiple spaces into single space
+                minified = minified.replace(/\s+/g, ' ');
+                // Remove leading and trailing whitespace
+                minified = minified.trim();
+            }
+
+            // Restore preserved content
+            if (preservePreTagsCheck.checked) {
+                preservedContent.forEach((content, index) => {
+                    const placeholder = `__PRESERVE_${Math.floor(index / preservedContent.length)}_${index}__`;
+                    minified = minified.replace(placeholder, content);
+                });
+            }
+
+            return minified;
+        }
+
+        // Main minify function
+        function handleMinify() {
+            const originalHtml = inputHtml.value;
+            
+            if (!originalHtml.trim()) {
+                showNotification('Please enter some HTML code to minify', 'warning');
+                return;
+            }
+
+            // Add loading state
+            minifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Minifying...';
+            minifyBtn.disabled = true;
+            
+            // Simulate processing time for better UX
+            setTimeout(() => {
+                try {
+                    const minifiedHtml = minifyHtml(originalHtml);
+                    outputHtml.value = minifiedHtml;
+                    
+                    // Calculate sizes (using Blob for accurate byte count)
+                    const originalSize = new Blob([originalHtml]).size;
+                    const minifiedSize = new Blob([minifiedHtml]).size;
+                    
+                    updateStats(originalSize, minifiedSize);
+                    updateCounts();
+                    
+                    // Restore button
+                    minifyBtn.innerHTML = '<i class="fas fa-compress-arrows-alt mr-2"></i>Minify HTML';
+                    minifyBtn.disabled = false;
+                    
+                    // Add success notification
+                    const reduction = originalSize > 0 ? ((originalSize - minifiedSize) / originalSize * 100) : 0;
+                    showNotification(`HTML minified successfully! ${reduction.toFixed(1)}% reduction`, 'success');
+                    
+                } catch (error) {
+                    console.error('Minification error:', error);
+                    showNotification('Error during minification. Please check your HTML syntax.', 'error');
+                    
+                    // Restore button
+                    minifyBtn.innerHTML = '<i class="fas fa-compress-arrows-alt mr-2"></i>Minify HTML';
+                    minifyBtn.disabled = false;
+                }
+            }, 300);
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(notif => notif.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification fixed top-4 right-4 z-50 px-6 py-4 rounded-lg shadow-2xl border transition-all transform translate-x-full`;
+            
+            const colors = {
+                success: 'bg-emerald-800 border-emerald-600 text-emerald-100',
+                error: 'bg-red-800 border-red-600 text-red-100',
+                warning: 'bg-yellow-800 border-yellow-600 text-yellow-100',
+                info: 'bg-blue-800 border-blue-600 text-blue-100'
+            };
+            
+            const icons = {
+                success: 'fas fa-check-circle',
+                error: 'fas fa-exclamation-circle',
+                warning: 'fas fa-exclamation-triangle',
+                info: 'fas fa-info-circle'
+            };
+            
+            notification.className += ` ${colors[type]}`;
+            notification.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <i class="${icons[type]}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Auto remove
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+
+        // Copy to clipboard function
+        async function copyToClipboard(text, button) {
+            try {
+                await navigator.clipboard.writeText(text);
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check mr-2"></i>Copied!';
+                button.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                }, 2000);
+                
+                showNotification('Copied to clipboard!', 'success');
+            } catch (err) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                showNotification('Copied to clipboard!', 'success');
+            }
+        }
+
+        // Download minified HTML
+        function downloadMinified() {
+            const content = outputHtml.value;
+            if (!content.trim()) {
+                showNotification('No minified content to download', 'warning');
+                return;
+            }
+            
+            const blob = new Blob([content], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'minified.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 Encoder/Decoder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .animate-pulse-once {
+            animation: pulse 0.6s ease-in-out;
+        }
+        /* Custom gradient background */
+        .bg-gradient-dark {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        }
+        /* Custom scrollbar for textareas */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: #374151;
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: #6b7280;
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+    </style>
+</head>
+<body class="bg-gradient-dark min-h-screen text-gray-100">
+    <!-- Header -->
+    <header class="bg-gray-900/50 backdrop-blur-sm border-b border-gray-700/50 shadow-lg">
+        <div class="container mx-auto px-6 py-6">
+            <h1 class="text-4xl font-bold text-center bg-gradient-to-r from-blue-400 to-green-400 bg-clip-text text-transparent">
+                <i class="fas fa-exchange-alt mr-3"></i>
+                Base64 Encoder/Decoder
+            </h1>
+            <p class="text-center text-gray-400 mt-2">Convert text to Base64 and back with UTF-8 support</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <div class="max-w-7xl mx-auto">
+            <!-- Two Column Layout -->
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Left Column - Input -->
+                <div class="bg-gray-800/70 backdrop-blur-sm rounded-xl shadow-2xl p-6 border border-gray-700/50">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-semibold text-gray-100 flex items-center">
+                            <i class="fas fa-keyboard mr-2 text-blue-400"></i>
+                            Input
+                        </h2>
+                        <div class="flex gap-2">
+                            <button
+                                id="clearInputBtn"
+                                class="px-3 py-1 text-xs bg-red-600 hover:bg-red-700 text-white rounded-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-gray-800"
+                                title="Clear Input"
+                            >
+                                <i class="fas fa-trash mr-1"></i>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <textarea
+                        id="inputText"
+                        placeholder="Enter your text here (plain text or Base64)..."
+                        class="w-full h-80 px-4 py-3 bg-gray-700/70 border border-gray-600 rounded-lg text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 resize-none font-mono text-sm leading-relaxed"
+                    ></textarea>
+                    
+                    <div class="mt-4 text-xs text-gray-400">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Characters: <span id="inputCharCount">0</span>
+                    </div>
+                </div>
+
+                <!-- Right Column - Output -->
+                <div class="bg-gray-800/70 backdrop-blur-sm rounded-xl shadow-2xl p-6 border border-gray-700/50">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-semibold text-gray-100 flex items-center">
+                            <i class="fas fa-file-code mr-2 text-green-400"></i>
+                            Output
+                        </h2>
+                        <div class="flex gap-2">
+                            <button
+                                id="copyOutputBtn"
+                                class="px-3 py-1 text-xs bg-green-600 hover:bg-green-700 text-white rounded-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                                title="Copy Output"
+                                disabled
+                            >
+                                <i class="fas fa-copy mr-1"></i>
+                                Copy
+                            </button>
+                            <button
+                                id="clearOutputBtn"
+                                class="px-3 py-1 text-xs bg-red-600 hover:bg-red-700 text-white rounded-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                                title="Clear Output"
+                                disabled
+                            >
+                                <i class="fas fa-trash mr-1"></i>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <textarea
+                        id="outputText"
+                        placeholder="Result will appear here..."
+                        readonly
+                        class="w-full h-80 px-4 py-3 bg-gray-700/70 border border-gray-600 rounded-lg text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200 resize-none font-mono text-sm leading-relaxed"
+                    ></textarea>
+                    
+                    <div class="mt-4 text-xs text-gray-400">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Characters: <span id="outputCharCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Buttons -->
+            <div class="mt-8 flex flex-wrap justify-center gap-4">
+                <button
+                    id="encodeBtn"
+                    class="flex items-center px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold rounded-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                >
+                    <i class="fas fa-lock mr-3"></i>
+                    Encode to Base64
+                </button>
+
+                <button
+                    id="decodeBtn"
+                    class="flex items-center px-8 py-4 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold rounded-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 focus:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                >
+                    <i class="fas fa-unlock mr-3"></i>
+                    Decode from Base64
+                </button>
+
+                <button
+                    id="swapBtn"
+                    class="flex items-center px-6 py-4 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold rounded-lg transition-all duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    title="Swap input and output"
+                >
+                    <i class="fas fa-exchange-alt mr-2"></i>
+                    Swap
+                </button>
+            </div>
+
+            <!-- Status Messages -->
+            <div id="statusMessages" class="mt-6 space-y-3">
+                <!-- Success Message -->
+                <div id="successMessage" class="hidden p-4 bg-green-800/50 border border-green-600/50 rounded-lg text-green-300 fade-in">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    <span id="successText">Operation completed successfully!</span>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="hidden p-4 bg-red-800/50 border border-red-600/50 rounded-lg text-red-300 fade-in">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <span id="errorText">An error occurred</span>
+                </div>
+
+                <!-- Copy Success Message -->
+                <div id="copyMessage" class="hidden p-4 bg-blue-800/50 border border-blue-600/50 rounded-lg text-blue-300 fade-in">
+                    <i class="fas fa-clipboard-check mr-2"></i>
+                    <span>Copied to clipboard!</span>
+                </div>
+            </div>
+
+            <!-- Information Panel -->
+            <div class="mt-12 bg-gray-800/50 backdrop-blur-sm rounded-xl p-6 border border-gray-700/50">
+                <h3 class="text-lg font-semibold text-gray-100 mb-4 flex items-center">
+                    <i class="fas fa-info-circle mr-2 text-blue-400"></i>
+                    About Base64 Encoding
+                </h3>
+                <div class="text-gray-300 text-sm space-y-2">
+                    <p><strong>Base64</strong> is a binary-to-text encoding scheme that represents binary data in an ASCII string format. It's commonly used for:</p>
+                    <div class="grid md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <h4 class="font-medium text-gray-200 mb-2">Common Uses:</h4>
+                            <ul class="text-xs space-y-1 text-gray-400">
+                                <li>• Email attachments (MIME)</li>
+                                <li>• Data URLs in web pages</li>
+                                <li>• API data transmission</li>
+                                <li>• Configuration files</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-gray-200 mb-2">Features:</h4>
+                            <ul class="text-xs space-y-1 text-gray-400">
+                                <li>• Full UTF-8 character support</li>
+                                <li>• Real-time character counting</li>
+                                <li>• Error handling for invalid Base64</li>
+                                <li>• Copy/paste functionality</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-16 text-center text-gray-400 pb-8">
+        <p>
+            <i class="fas fa-code mr-2"></i>
+            Built with MrDevilEx
+        </p>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const inputText = document.getElementById('inputText');
+        const outputText = document.getElementById('outputText');
+        const encodeBtn = document.getElementById('encodeBtn');
+        const decodeBtn = document.getElementById('decodeBtn');
+        const swapBtn = document.getElementById('swapBtn');
+        const clearInputBtn = document.getElementById('clearInputBtn');
+        const copyOutputBtn = document.getElementById('copyOutputBtn');
+        const clearOutputBtn = document.getElementById('clearOutputBtn');
+        const inputCharCount = document.getElementById('inputCharCount');
+        const outputCharCount = document.getElementById('outputCharCount');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const copyMessage = document.getElementById('copyMessage');
+        const successText = document.getElementById('successText');
+        const errorText = document.getElementById('errorText');
+
+        // Event Listeners
+        encodeBtn.addEventListener('click', encodeToBase64);
+        decodeBtn.addEventListener('click', decodeFromBase64);
+        swapBtn.addEventListener('click', swapInputOutput);
+        clearInputBtn.addEventListener('click', clearInput);
+        copyOutputBtn.addEventListener('click', copyOutput);
+        clearOutputBtn.addEventListener('click', clearOutput);
+        inputText.addEventListener('input', updateInputCharCount);
+        outputText.addEventListener('input', updateOutputCharCount);
+
+        // Initialize character counts
+        updateInputCharCount();
+        updateOutputCharCount();
+
+        /**
+         * Encode plain text to Base64 with UTF-8 support
+         */
+        function encodeToBase64() {
+            try {
+                const input = inputText.value;
+                
+                if (!input.trim()) {
+                    showError('Please enter some text to encode');
+                    return;
+                }
+
+                // Handle UTF-8 encoding
+                // First encode special characters, then convert to Base64
+                const utf8Encoded = encodeURIComponent(input);
+                const base64Encoded = btoa(utf8Encoded);
+                
+                outputText.value = base64Encoded;
+                updateOutputCharCount();
+                updateOutputButtons();
+                showSuccess('Text successfully encoded to Base64');
+                
+            } catch (error) {
+                console.error('Encoding error:', error);
+                showError('Failed to encode text. Please check your input.');
+            }
+        }
+
+        /**
+         * Decode Base64 string to plain text with UTF-8 support
+         */
+        function decodeFromBase64() {
+            try {
+                const input = inputText.value.trim();
+                
+                if (!input) {
+                    showError('Please enter a Base64 string to decode');
+                    return;
+                }
+
+                // Validate Base64 format (basic check)
+                const base64Regex = /^[A-Za-z0-9+/]*={0,2}$/;
+                if (!base64Regex.test(input)) {
+                    throw new Error('Invalid Base64 format');
+                }
+
+                // Decode Base64 and handle UTF-8
+                const base64Decoded = atob(input);
+                const utf8Decoded = decodeURIComponent(base64Decoded);
+                
+                outputText.value = utf8Decoded;
+                updateOutputCharCount();
+                updateOutputButtons();
+                showSuccess('Base64 successfully decoded to text');
+                
+            } catch (error) {
+                console.error('Decoding error:', error);
+                
+                if (error.name === 'InvalidCharacterError' || error.message.includes('Invalid Base64')) {
+                    showError('Invalid Base64 string. Please check your input.');
+                } else if (error.message.includes('URI malformed')) {
+                    showError('Decoded data contains invalid UTF-8 characters.');
+                } else {
+                    showError('Failed to decode Base64. Please verify the input is valid Base64.');
+                }
+            }
+        }
+
+        /**
+         * Swap input and output content
+         */
+        function swapInputOutput() {
+            const inputValue = inputText.value;
+            const outputValue = outputText.value;
+            
+            if (!inputValue && !outputValue) {
+                showError('Both input and output are empty');
+                return;
+            }
+            
+            inputText.value = outputValue;
+            outputText.value = inputValue;
+            
+            updateInputCharCount();
+            updateOutputCharCount();
+            updateOutputButtons();
+            
+            showSuccess('Input and output swapped');
+        }
+
+        /**
+         * Clear input textarea
+         */
+        function clearInput() {
+            inputText.value = '';
+            updateInputCharCount();
+            hideMessages();
+            inputText.focus();
+        }
+
+        /**
+         * Clear output textarea
+         */
+        function clearOutput() {
+            outputText.value = '';
+            updateOutputCharCount();
+            updateOutputButtons();
+            hideMessages();
+        }
+
+        /**
+         * Copy output to clipboard
+         */
+        async function copyOutput() {
+            try {
+                const output = outputText.value;
+                
+                if (!output) {
+                    showError('Nothing to copy - output is empty');
+                    return;
+                }
+
+                await navigator.clipboard.writeText(output);
+                showCopySuccess();
+                
+                // Add visual feedback to copy button
+                copyOutputBtn.classList.add('animate-pulse-once');
+                setTimeout(() => {
+                    copyOutputBtn.classList.remove('animate-pulse-once');
+                }, 600);
+                
+            } catch (error) {
+                console.error('Copy failed:', error);
+                
+                // Fallback for older browsers
+                try {
+                    outputText.select();
+                    document.execCommand('copy');
+                    showCopySuccess();
+                } catch (fallbackError) {
+                    showError('Failed to copy to clipboard');
+                }
+            }
+        }
+
+        /**
+         * Update input character count
+         */
+        function updateInputCharCount() {
+            const count = inputText.value.length;
+            inputCharCount.textContent = count.toLocaleString();
+        }
+
+        /**
+         * Update output character count
+         */
+        function updateOutputCharCount() {
+            const count = outputText.value.length;
+            outputCharCount.textContent = count.toLocaleString();
+        }
+
+        /**
+         * Update output button states
+         */
+        function updateOutputButtons() {
+            const hasOutput = outputText.value.length > 0;
+            copyOutputBtn.disabled = !hasOutput;
+            clearOutputBtn.disabled = !hasOutput;
+        }
+
+        /**
+         * Show success message
+         */
+        function showSuccess(message) {
+            hideMessages();
+            successText.textContent = message;
+            successMessage.classList.remove('hidden');
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                successMessage.classList.add('hidden');
+            }, 3000);
+        }
+
+        /**
+         * Show error message
+         */
+        function showError(message) {
+            hideMessages();
+            errorText.textContent = message;
+            errorMessage.classList.remove('hidden');
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                errorMessage.classList.add('hidden');
+            }, 5000);
+        }
+
+        /**
+         * Show copy success message
+         */
+        function showCopySuccess() {
+            hideMessages();
+            copyMessage.classList.remove('hidden');
+            
+            // Auto-hide after 2 seconds
+            setTimeout(() => {
+                copyMessage.classList.add('hidden');
+            }, 2000);
+        }
+
+        /**
+         * Hide all status messages
+         */
+        function hideMessages() {
+            successMessage.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+            copyMessage.classList.add('hidden');
+        }
+
+        /**
+         * Handle keyboard shortcuts
+         */
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + Enter to encode
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                encodeToBase64();
+            }
+            
+            // Ctrl/Cmd + Shift + Enter to decode
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && e.shiftKey) {
+                e.preventDefault();
+                decodeFromBase64();
+            }
+            
+            // Ctrl/Cmd + K to clear input
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                clearInput();
+            }
+            
+            // Ctrl/Cmd + D to swap
+            if ((e.ctrlKey || e.metaKey) && e.key === 'd') {
+                e.preventDefault();
+                swapInputOutput();
+            }
+        });
+
+        // Auto-focus on input when page loads
+        window.addEventListener('load', () => {
+            inputText.focus();
+        });
+
+        // Real-time input validation and button state management
+        inputText.addEventListener('input', () => {
+            const hasInput = inputText.value.trim().length > 0;
+            encodeBtn.disabled = !hasInput;
+            decodeBtn.disabled = !hasInput;
+            swapBtn.disabled = !hasInput && outputText.value.length === 0;
+            
+            // Hide messages when user starts typing
+            hideMessages();
+        });
+
+        // Monitor output changes
+        const outputObserver = new MutationObserver(() => {
+            updateOutputButtons();
+            const hasContent = inputText.value.length > 0 || outputText.value.length > 0;
+            swapBtn.disabled = !hasContent;
+        });
+
+        outputObserver.observe(outputText, {
+            attributes: true,
+            attributeFilter: ['value']
+        });
+
+        // Initialize button states
+        updateOutputButtons();
+        encodeBtn.disabled = true;
+        decodeBtn.disabled = true;
+        swapBtn.disabled = true;
+
+        // Add visual feedback for successful operations
+        function addSuccessAnimation(element) {
+            element.classList.add('animate-pulse-once');
+            setTimeout(() => {
+                element.classList.remove('animate-pulse-once');
+            }, 600);
+        }
+
+        // Enhanced encode function with visual feedback
+        const originalEncode = encodeToBase64;
+        encodeToBase64 = function() {
+            originalEncode();
+            if (outputText.value) {
+                addSuccessAnimation(outputText);
+            }
+        };
+
+        // Enhanced decode function with visual feedback
+        const originalDecode = decodeFromBase64;
+        decodeFromBase64 = function() {
+            originalDecode();
+            if (outputText.value) {
+                addSuccessAnimation(outputText);
+            }
+        };
+    </script>
+</body>
+</html>

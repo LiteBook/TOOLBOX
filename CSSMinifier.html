@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Minifier - Compress Your CSS Code</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-900 text-white min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+                <i class="fas fa-compress-alt mr-3"></i>CSS Minifier
+            </h1>
+            <p class="text-dark-400">Compress and optimize your CSS code by removing unnecessary whitespace and comments</p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Input Section -->
+            <div class="bg-dark-800 rounded-lg border border-dark-700">
+                <div class="p-4 border-b border-dark-700">
+                    <h2 class="text-xl font-semibold flex items-center">
+                        <i class="fas fa-file-code mr-2 text-blue-400"></i>Original CSS
+                    </h2>
+                </div>
+                <div class="p-4">
+                    <textarea 
+                        id="input-css" 
+                        class="w-full h-96 bg-dark-700 border border-dark-600 rounded-md px-4 py-3 text-white font-mono text-sm resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        placeholder="/* Paste your CSS code here */
+.header {
+    background-color: #333333;
+    color: white;
+    padding: 20px;
+    margin: 0 auto;
+}
+
+.navigation ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.navigation li {
+    display: inline-block;
+    margin-right: 15px;
+}
+
+/* This is a comment that will be removed */
+.content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 15px;
+}"
+                    ></textarea>
+                    <div class="mt-3 flex justify-between items-center">
+                        <span class="text-sm text-dark-400">
+                            <i class="fas fa-info-circle mr-1"></i>Paste your CSS code above
+                        </span>
+                        <button 
+                            onclick="clearInput()" 
+                            class="text-red-400 hover:text-red-300 text-sm transition-colors"
+                        >
+                            <i class="fas fa-trash mr-1"></i>Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Section -->
+            <div class="bg-dark-800 rounded-lg border border-dark-700">
+                <div class="p-4 border-b border-dark-700">
+                    <h2 class="text-xl font-semibold flex items-center">
+                        <i class="fas fa-file-code mr-2 text-green-400"></i>Minified CSS
+                    </h2>
+                </div>
+                <div class="p-4">
+                    <textarea 
+                        id="output-css" 
+                        readonly 
+                        class="w-full h-96 bg-dark-700 border border-dark-600 rounded-md px-4 py-3 text-green-300 font-mono text-sm resize-none focus:ring-2 focus:ring-green-500"
+                        placeholder="Minified CSS will appear here..."
+                    ></textarea>
+                    <div class="mt-3 flex justify-between items-center">
+                        <span class="text-sm text-dark-400">
+                            <i class="fas fa-check-circle mr-1"></i>Ready to copy
+                        </span>
+                        <div class="flex gap-2">
+                            <button 
+                                onclick="copyOutput()" 
+                                class="bg-green-600 hover:bg-green-700 px-3 py-1 rounded text-sm transition-colors"
+                                id="copy-btn"
+                            >
+                                <i class="fas fa-copy mr-1"></i>Copy
+                            </button>
+                            <button 
+                                onclick="clearOutput()" 
+                                class="text-red-400 hover:text-red-300 text-sm transition-colors"
+                            >
+                                <i class="fas fa-trash mr-1"></i>Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Panel -->
+        <div class="bg-dark-800 rounded-lg p-6 border border-dark-700 mb-6">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button 
+                    onclick="minifyCSS()" 
+                    class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 px-8 py-3 rounded-lg font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg"
+                    id="minify-btn"
+                >
+                    <i class="fas fa-compress mr-2"></i>Minify CSS
+                </button>
+                
+                <div class="flex gap-2">
+                    <button 
+                        onclick="formatCSS()" 
+                        class="bg-dark-700 hover:bg-dark-600 px-4 py-2 rounded-md transition-colors border border-dark-600"
+                    >
+                        <i class="fas fa-indent mr-1"></i>Format
+                    </button>
+                    <button 
+                        onclick="loadSample()" 
+                        class="bg-dark-700 hover:bg-dark-600 px-4 py-2 rounded-md transition-colors border border-dark-600"
+                    >
+                        <i class="fas fa-file-import mr-1"></i>Load Sample
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Panel -->
+        <div class="bg-dark-800 rounded-lg p-6 border border-dark-700">
+            <h3 class="text-lg font-semibold mb-4 flex items-center">
+                <i class="fas fa-chart-bar mr-2 text-yellow-400"></i>Compression Statistics
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-dark-700 rounded-lg p-4 text-center">
+                    <div class="text-2xl font-bold text-blue-400" id="original-size">0</div>
+                    <div class="text-sm text-dark-400">Original Size (bytes)</div>
+                </div>
+                <div class="bg-dark-700 rounded-lg p-4 text-center">
+                    <div class="text-2xl font-bold text-green-400" id="minified-size">0</div>
+                    <div class="text-sm text-dark-400">Minified Size (bytes)</div>
+                </div>
+                <div class="bg-dark-700 rounded-lg p-4 text-center">
+                    <div class="text-2xl font-bold text-purple-400" id="reduction-percent">0%</div>
+                    <div class="text-sm text-dark-400">Size Reduction</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="mt-6 bg-dark-800 rounded-lg p-6 border border-dark-700">
+            <h3 class="text-lg font-semibold mb-3 flex items-center">
+                <i class="fas fa-lightbulb mr-2 text-yellow-400"></i>Minification Tips
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-dark-400">
+                <div>
+                    <h4 class="font-medium text-white mb-2">What gets removed:</h4>
+                    <ul class="space-y-1">
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>Comments /* ... */</li>
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>Unnecessary whitespace</li>
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>Line breaks and tabs</li>
+                        <li><i class="fas fa-check text-green-400 mr-2"></i>Trailing semicolons</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-medium text-white mb-2">Benefits:</h4>
+                    <ul class="space-y-1">
+                        <li><i class="fas fa-rocket text-blue-400 mr-2"></i>Faster page loading</li>
+                        <li><i class="fas fa-server text-blue-400 mr-2"></i>Reduced bandwidth usage</li>
+                        <li><i class="fas fa-mobile-alt text-blue-400 mr-2"></i>Better mobile performance</li>
+                        <li><i class="fas fa-search text-blue-400 mr-2"></i>Improved SEO scores</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed top-4 right-4 bg-green-600 text-white px-4 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+            <i class="fas fa-check mr-2"></i>
+            <span id="toast-message">Copied to clipboard!</span>
+        </div>
+    </div>
+
+    <script>
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add input event listener for real-time stats
+            document.getElementById('input-css').addEventListener('input', updateStats);
+            
+            // Initial stats calculation
+            updateStats();
+            
+            // Load sample CSS on page load
+            loadSample();
+        });
+
+        /**
+         * Main CSS minification function
+         * Removes comments, whitespace, and optimizes the CSS
+         */
+        function minifyCSS() {
+            const inputCSS = document.getElementById('input-css').value;
+            
+            if (!inputCSS.trim()) {
+                showToast('Please enter some CSS code first!', 'error');
+                return;
+            }
+
+            // Show loading state
+            const minifyBtn = document.getElementById('minify-btn');
+            const originalText = minifyBtn.innerHTML;
+            minifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Minifying...';
+            minifyBtn.disabled = true;
+
+            // Simulate processing time for better UX
+            setTimeout(() => {
+                let minified = inputCSS;
+
+                // Step 1: Remove CSS comments /* ... */
+                minified = minified.replace(/\/\*[\s\S]*?\*\//g, '');
+
+                // Step 2: Remove unnecessary whitespace and newlines
+                minified = minified.replace(/\s+/g, ' ');
+
+                // Step 3: Remove spaces around specific characters
+                minified = minified.replace(/\s*{\s*/g, '{');
+                minified = minified.replace(/\s*}\s*/g, '}');
+                minified = minified.replace(/\s*:\s*/g, ':');
+                minified = minified.replace(/\s*;\s*/g, ';');
+                minified = minified.replace(/\s*,\s*/g, ',');
+                minified = minified.replace(/\s*>\s*/g, '>');
+                minified = minified.replace(/\s*\+\s*/g, '+');
+                minified = minified.replace(/\s*~\s*/g, '~');
+
+                // Step 4: Remove trailing semicolons before closing braces
+                minified = minified.replace(/;}/g, '}');
+
+                // Step 5: Remove leading and trailing whitespace
+                minified = minified.trim();
+
+                // Step 6: Remove empty rules
+                minified = minified.replace(/[^{}]+{\s*}/g, '');
+
+                // Update output
+                document.getElementById('output-css').value = minified;
+                
+                // Update statistics
+                updateStats();
+                
+                // Show success message
+                showToast('CSS minified successfully!', 'success');
+
+                // Reset button
+                minifyBtn.innerHTML = originalText;
+                minifyBtn.disabled = false;
+            }, 500);
+        }
+
+        /**
+         * Format CSS with proper indentation (opposite of minify)
+         */
+        function formatCSS() {
+            const inputCSS = document.getElementById('input-css').value;
+            
+            if (!inputCSS.trim()) {
+                showToast('Please enter some CSS code first!', 'error');
+                return;
+            }
+
+            let formatted = inputCSS;
+            
+            // Add newlines and indentation
+            formatted = formatted.replace(/\{/g, ' {\n    ');
+            formatted = formatted.replace(/\}/g, '\n}\n\n');
+            formatted = formatted.replace(/;/g, ';\n    ');
+            formatted = formatted.replace(/,/g, ',\n');
+            
+            // Clean up extra whitespace
+            formatted = formatted.replace(/\s+/g, ' ');
+            formatted = formatted.replace(/\n\s+\n/g, '\n\n');
+            formatted = formatted.replace(/\{\s+/g, '{\n    ');
+            
+            // Remove extra spaces
+            formatted = formatted.trim();
+            
+            document.getElementById('input-css').value = formatted;
+            updateStats();
+            showToast('CSS formatted successfully!', 'success');
+        }
+
+        /**
+         * Load sample CSS code for demonstration
+         */
+        function loadSample() {
+            const sampleCSS = `/* Website Header Styles */
+.header {
+    background-color: #333333;
+    color: white;
+    padding: 20px 0;
+    margin: 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.header .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+/* Navigation Styles */
+.navigation ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+
+.navigation li {
+    margin-right: 25px;
+}
+
+.navigation a {
+    color: white;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.navigation a:hover {
+    color: #4CAF50;
+}
+
+/* Content Area */
+.content {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 15px;
+    line-height: 1.6;
+}
+
+/* Button Styles */
+.btn {
+    display: inline-block;
+    padding: 12px 24px;
+    background-color: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+}`;
+
+            document.getElementById('input-css').value = sampleCSS;
+            updateStats();
+            showToast('Sample CSS loaded!', 'info');
+        }
+
+        /**
+         * Copy minified CSS to clipboard
+         */
+        async function copyOutput() {
+            const outputCSS = document.getElementById('output-css').value;
+            
+            if (!outputCSS.trim()) {
+                showToast('No minified CSS to copy!', 'error');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(outputCSS);
+                showToast('Minified CSS copied to clipboard!', 'success');
+                
+                // Visual feedback on copy button
+                const copyBtn = document.getElementById('copy-btn');
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check mr-1"></i>Copied!';
+                copyBtn.classList.add('bg-green-700');
+                
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.classList.remove('bg-green-700');
+                }, 1500);
+            } catch (err) {
+                showToast('Failed to copy to clipboard', 'error');
+            }
+        }
+
+        /**
+         * Clear input textarea
+         */
+        function clearInput() {
+            document.getElementById('input-css').value = '';
+            updateStats();
+            showToast('Input cleared', 'info');
+        }
+
+        /**
+         * Clear output textarea
+         */
+        function clearOutput() {
+            document.getElementById('output-css').value = '';
+            updateStats();
+            showToast('Output cleared', 'info');
+        }
+
+        /**
+         * Update size statistics
+         */
+        function updateStats() {
+            const inputCSS = document.getElementById('input-css').value;
+            const outputCSS = document.getElementById('output-css').value;
+            
+            const originalSize = new Blob([inputCSS]).size;
+            const minifiedSize = new Blob([outputCSS]).size;
+            const reduction = originalSize > 0 ? ((originalSize - minifiedSize) / originalSize * 100) : 0;
+
+            document.getElementById('original-size').textContent = formatBytes(originalSize);
+            document.getElementById('minified-size').textContent = formatBytes(minifiedSize);
+            document.getElementById('reduction-percent').textContent = reduction.toFixed(1) + '%';
+
+            // Update colors based on reduction
+            const reductionElement = document.getElementById('reduction-percent');
+            if (reduction > 50) {
+                reductionElement.className = 'text-2xl font-bold text-green-400';
+            } else if (reduction > 25) {
+                reductionElement.className = 'text-2xl font-bold text-yellow-400';
+            } else {
+                reductionElement.className = 'text-2xl font-bold text-purple-400';
+            }
+        }
+
+        /**
+         * Format bytes to human readable format
+         */
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0';
+            
+            const k = 1024;
+            const sizes = ['bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        /**
+         * Show toast notification
+         */
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            // Set message
+            toastMessage.textContent = message;
+            
+            // Set colors based on type
+            toast.className = 'fixed top-4 right-4 px-4 py-3 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50';
+            
+            switch(type) {
+                case 'success':
+                    toast.classList.add('bg-green-600', 'text-white');
+                    break;
+                case 'error':
+                    toast.classList.add('bg-red-600', 'text-white');
+                    break;
+                case 'info':
+                    toast.classList.add('bg-blue-600', 'text-white');
+                    break;
+                default:
+                    toast.classList.add('bg-green-600', 'text-white');
+            }
+            
+            // Show toast
+            toast.classList.remove('translate-x-full');
+            toast.classList.add('translate-x-0');
+            
+            // Hide toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('translate-x-0');
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        /**
+         * Auto-minify on input change (with debouncing)
+         */
+        let autoMinifyTimeout;
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputTextarea = document.getElementById('input-css');
+            
+            inputTextarea.addEventListener('input', function() {
+                clearTimeout(autoMinifyTimeout);
+                autoMinifyTimeout = setTimeout(() => {
+                    if (inputTextarea.value.trim()) {
+                        // Auto-minify after 1 second of no typing
+                        const currentInput = inputTextarea.value;
+                        let minified = currentInput;
+
+                        minified = minified.replace(/\/\*[\s\S]*?\*\//g, '');
+                        minified = minified.replace(/\s+/g, ' ');
+                        minified = minified.replace(/\s*{\s*/g, '{');
+                        minified = minified.replace(/\s*}\s*/g, '}');
+                        minified = minified.replace(/\s*:\s*/g, ':');
+                        minified = minified.replace(/\s*;\s*/g, ';');
+                        minified = minified.replace(/\s*,\s*/g, ',');
+                        minified = minified.replace(/\s*>\s*/g, '>');
+                        minified = minified.replace(/\s*\+\s*/g, '+');
+                        minified = minified.replace(/\s*~\s*/g, '~');
+                        minified = minified.replace(/;}/g, '}');
+                        minified = minified.trim();
+                        minified = minified.replace(/[^{}]+{\s*}/g, '');
+
+                        document.getElementById('output-css').value = minified;
+                        updateStats();
+                    }
+                }, 1000);
+            });
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            // Ctrl/Cmd + Enter to minify
+            if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+                event.preventDefault();
+                minifyCSS();
+            }
+            
+            // Ctrl/Cmd + C when output is focused
+            if ((event.ctrlKey || event.metaKey) && event.key === 'c' && event.target.id === 'output-css') {
+                copyOutput();
+            }
+        });
+
+        // Add drag and drop functionality
+        const inputArea = document.getElementById('input-css');
+        
+        inputArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.classList.add('border-blue-500', 'border-2');
+        });
+        
+        inputArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.classList.remove('border-blue-500', 'border-2');
+        });
+        
+        inputArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('border-blue-500', 'border-2');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type === 'text/css' || file.name.endsWith('.css')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('input-css').value = e.target.result;
+                        updateStats();
+                        showToast('CSS file loaded successfully!', 'success');
+                    };
+                    reader.readAsText(file);
+                } else {
+                    showToast('Please drop a CSS file', 'error');
+                }
+            }
+        });
+    </script>
+
+    <style>
+        /* Custom scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Smooth transitions for all interactive elements */
+        * {
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+
+        /* Textarea focus effects */
+        textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Button hover effects */
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Gradient animation */
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .bg-gradient-to-r {
+            background-size: 200% 200%;
+            animation: gradient 3s ease infinite;
+        }
+
+        /* Loading animation */
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .fa-spin {
+            animation: spin 1s linear infinite;
+        }
+
+        /* Drag and drop visual feedback */
+        .drag-over {
+            border-color: #3b82f6 !important;
+            border-width: 2px !important;
+            background-color: rgba(59, 130, 246, 0.1) !important;
+        }
+    </style>
+</body>
+</html>

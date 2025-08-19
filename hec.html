@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Entity Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom scrollbar for dark theme */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: #374151;
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: #6b7280;
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+        
+        /* Smooth transitions */
+        .transition-all {
+            transition: all 0.3s ease;
+        }
+        
+        /* Button hover effects */
+        .btn-encode:hover {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-decode:hover {
+            background: linear-gradient(135deg, #10b981, #047857);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        /* Glow effect for textareas on focus */
+        textarea:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2), 0 0 20px rgba(59, 130, 246, 0.1);
+        }
+        
+        /* Header gradient */
+        .header-gradient {
+            background: linear-gradient(135deg, #1f2937, #374151);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="header-gradient shadow-2xl border-b border-gray-700">
+        <div class="container mx-auto px-6 py-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent mb-3">
+                    <i class="fas fa-code mr-3"></i>HTML Entity Converter
+                </h1>
+                <p class="text-gray-300 text-lg">
+                    Convert between plain text and HTML entities with ease
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+        <!-- Live Update Toggle -->
+        <div class="flex justify-center mb-8">
+            <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                <label class="flex items-center cursor-pointer">
+                    <input type="checkbox" id="liveUpdate" class="sr-only">
+                    <div class="relative">
+                        <div class="block bg-gray-600 w-14 h-8 rounded-full"></div>
+                        <div class="dot absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition transform"></div>
+                    </div>
+                    <span class="ml-3 text-gray-300 font-medium">
+                        <i class="fas fa-bolt mr-2 text-yellow-400"></i>Live Update
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Converter Interface -->
+        <div class="grid lg:grid-cols-12 gap-6 max-w-7xl mx-auto">
+            <!-- Plain Text Column -->
+            <div class="lg:col-span-5">
+                <div class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 overflow-hidden">
+                    <div class="bg-gray-750 px-6 py-4 border-b border-gray-700">
+                        <h2 class="text-xl font-semibold text-gray-200 flex items-center">
+                            <i class="fas fa-file-text mr-3 text-blue-400"></i>Plain Text
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        <textarea 
+                            id="plainText" 
+                            class="w-full h-80 bg-gray-900 border border-gray-600 rounded-lg p-4 text-gray-100 placeholder-gray-400 focus:border-blue-500 focus:outline-none transition-all resize-none font-mono text-sm leading-relaxed"
+                            placeholder="Enter your plain text here...
+Example: <div>Hello & welcome to 'HTML'!</div>"
+                        ></textarea>
+                        <div class="mt-4 flex justify-between items-center text-sm text-gray-400">
+                            <span id="plainTextCount">0 characters</span>
+                            <button id="clearPlain" class="text-red-400 hover:text-red-300 transition-colors">
+                                <i class="fas fa-trash mr-1"></i>Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Buttons -->
+            <div class="lg:col-span-2 flex lg:flex-col flex-row justify-center items-center gap-4">
+                <button 
+                    id="encodeBtn" 
+                    class="btn-encode bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white px-6 py-4 rounded-xl font-semibold transition-all shadow-lg flex items-center gap-2 min-w-32"
+                >
+                    <span class="hidden sm:inline">Encode</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                
+                <button 
+                    id="decodeBtn" 
+                    class="btn-decode bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white px-6 py-4 rounded-xl font-semibold transition-all shadow-lg flex items-center gap-2 min-w-32"
+                >
+                    <i class="fas fa-arrow-left"></i>
+                    <span class="hidden sm:inline">Decode</span>
+                </button>
+            </div>
+
+            <!-- HTML Entities Column -->
+            <div class="lg:col-span-5">
+                <div class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 overflow-hidden">
+                    <div class="bg-gray-750 px-6 py-4 border-b border-gray-700">
+                        <h2 class="text-xl font-semibold text-gray-200 flex items-center">
+                            <i class="fas fa-code mr-3 text-emerald-400"></i>HTML Entities
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        <textarea 
+                            id="htmlEntities" 
+                            class="w-full h-80 bg-gray-900 border border-gray-600 rounded-lg p-4 text-gray-100 placeholder-gray-400 focus:border-emerald-500 focus:outline-none transition-all resize-none font-mono text-sm leading-relaxed"
+                            placeholder="HTML entities will appear here...
+Example: &lt;div&gt;Hello &amp; welcome to &#39;HTML&#39;!&lt;/div&gt;"
+                        ></textarea>
+                        <div class="mt-4 flex justify-between items-center text-sm text-gray-400">
+                            <span id="entitiesCount">0 characters</span>
+                            <button id="clearEntities" class="text-red-400 hover:text-red-300 transition-colors">
+                                <i class="fas fa-trash mr-1"></i>Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Copy Buttons -->
+        <div class="grid lg:grid-cols-12 gap-6 max-w-7xl mx-auto mt-6">
+            <div class="lg:col-span-5">
+                <button id="copyPlain" class="w-full bg-gray-700 hover:bg-gray-600 text-gray-200 py-3 rounded-lg transition-all flex items-center justify-center gap-2">
+                    <i class="fas fa-copy"></i>Copy Plain Text
+                </button>
+            </div>
+            <div class="lg:col-span-2"></div>
+            <div class="lg:col-span-5">
+                <button id="copyEntities" class="w-full bg-gray-700 hover:bg-gray-600 text-gray-200 py-3 rounded-lg transition-all flex items-center justify-center gap-2">
+                    <i class="fas fa-copy"></i>Copy HTML Entities
+                </button>
+            </div>
+        </div>
+
+        <!-- Common Entities Reference -->
+        <div class="mt-12 max-w-4xl mx-auto">
+            <div class="bg-gray-800 rounded-xl shadow-2xl border border-gray-700 overflow-hidden">
+                <div class="bg-gray-750 px-6 py-4 border-b border-gray-700">
+                    <h3 class="text-xl font-semibold text-gray-200 flex items-center">
+                        <i class="fas fa-book mr-3 text-purple-400"></i>Common HTML Entities Reference
+                    </h3>
+                </div>
+                <div class="p-6">
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div>
+                            <h4 class="font-semibold text-blue-400 mb-3">Basic Characters</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between"><span>&lt;</span><span class="text-gray-400">&amp;lt;</span></div>
+                                <div class="flex justify-between"><span>&gt;</span><span class="text-gray-400">&amp;gt;</span></div>
+                                <div class="flex justify-between"><span>&amp;</span><span class="text-gray-400">&amp;amp;</span></div>
+                                <div class="flex justify-between"><span>"</span><span class="text-gray-400">&amp;quot;</span></div>
+                                <div class="flex justify-between"><span>'</span><span class="text-gray-400">&amp;#39;</span></div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-emerald-400 mb-3">Special Characters</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between"><span>©</span><span class="text-gray-400">&amp;copy;</span></div>
+                                <div class="flex justify-between"><span>®</span><span class="text-gray-400">&amp;reg;</span></div>
+                                <div class="flex justify-between"><span>™</span><span class="text-gray-400">&amp;trade;</span></div>
+                                <div class="flex justify-between"><span>€</span><span class="text-gray-400">&amp;euro;</span></div>
+                                <div class="flex justify-between"><span>£</span><span class="text-gray-400">&amp;pound;</span></div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-purple-400 mb-3">Whitespace</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between"><span>(space)</span><span class="text-gray-400">&amp;nbsp;</span></div>
+                                <div class="flex justify-between"><span>—</span><span class="text-gray-400">&amp;mdash;</span></div>
+                                <div class="flex justify-between"><span>–</span><span class="text-gray-400">&amp;ndash;</span></div>
+                                <div class="flex justify-between"><span>…</span><span class="text-gray-400">&amp;hellip;</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 border-t border-gray-700 py-6 mt-12">
+        <div class="container mx-auto px-6 text-center text-gray-400">
+            <p><i class="fas fa-code mr-2"></i>HTML Entity Converter - Built with HTML, Tailwind CSS & JavaScript</p>
+        </div>
+    </footer>
+
+    <script>
+        // Get DOM elements
+        const plainTextArea = document.getElementById('plainText');
+        const htmlEntitiesArea = document.getElementById('htmlEntities');
+        const encodeBtn = document.getElementById('encodeBtn');
+        const decodeBtn = document.getElementById('decodeBtn');
+        const liveUpdateToggle = document.getElementById('liveUpdate');
+        const plainTextCount = document.getElementById('plainTextCount');
+        const entitiesCount = document.getElementById('entitiesCount');
+        const clearPlainBtn = document.getElementById('clearPlain');
+        const clearEntitiesBtn = document.getElementById('clearEntities');
+        const copyPlainBtn = document.getElementById('copyPlain');
+        const copyEntitiesBtn = document.getElementById('copyEntities');
+
+        // Character count update function
+        function updateCharacterCounts() {
+            plainTextCount.textContent = `${plainTextArea.value.length} characters`;
+            entitiesCount.textContent = `${htmlEntitiesArea.value.length} characters`;
+        }
+
+        // HTML Encode function - converts plain text to HTML entities
+        function encodeHtmlEntities(text) {
+            // Create a temporary div element
+            const tempDiv = document.createElement('div');
+            // Set the text content (browser automatically escapes special characters)
+            tempDiv.textContent = text;
+            // Return the HTML which now contains entities
+            return tempDiv.innerHTML;
+        }
+
+        // HTML Decode function - converts HTML entities to plain text
+        function decodeHtmlEntities(text) {
+            // Create a temporary textarea element (safer than div for this purpose)
+            const tempTextArea = document.createElement('textarea');
+            // Set the HTML content
+            tempTextArea.innerHTML = text;
+            // Return the value (browser automatically parses entities)
+            return tempTextArea.value;
+        }
+
+        // Encode button functionality
+        function handleEncode() {
+            const plainText = plainTextArea.value;
+            const encoded = encodeHtmlEntities(plainText);
+            htmlEntitiesArea.value = encoded;
+            updateCharacterCounts();
+            
+            // Add visual feedback
+            encodeBtn.innerHTML = '<i class="fas fa-check mr-2"></i><span class="hidden sm:inline">Encoded</span>';
+            setTimeout(() => {
+                encodeBtn.innerHTML = '<span class="hidden sm:inline">Encode</span><i class="fas fa-arrow-right ml-2"></i>';
+            }, 1000);
+        }
+
+        // Decode button functionality
+        function handleDecode() {
+            const entitiesText = htmlEntitiesArea.value;
+            const decoded = decodeHtmlEntities(entitiesText);
+            plainTextArea.value = decoded;
+            updateCharacterCounts();
+            
+            // Add visual feedback
+            decodeBtn.innerHTML = '<i class="fas fa-check mr-2"></i><span class="hidden sm:inline">Decoded</span>';
+            setTimeout(() => {
+                decodeBtn.innerHTML = '<i class="fas fa-arrow-left mr-2"></i><span class="hidden sm:inline">Decode</span>';
+            }, 1000);
+        }
+
+        // Live update functionality
+        function setupLiveUpdate() {
+            let timeoutId;
+            
+            function handlePlainTextChange() {
+                if (!liveUpdateToggle.checked) return;
+                
+                clearTimeout(timeoutId);
+                timeoutId = setTimeout(() => {
+                    const plainText = plainTextArea.value;
+                    const encoded = encodeHtmlEntities(plainText);
+                    htmlEntitiesArea.value = encoded;
+                    updateCharacterCounts();
+                }, 300); // 300ms debounce
+            }
+            
+            function handleEntitiesTextChange() {
+                if (!liveUpdateToggle.checked) return;
+                
+                clearTimeout(timeoutId);
+                timeoutId = setTimeout(() => {
+                    const entitiesText = htmlEntitiesArea.value;
+                    const decoded = decodeHtmlEntities(entitiesText);
+                    plainTextArea.value = decoded;
+                    updateCharacterCounts();
+                }, 300); // 300ms debounce
+            }
+            
+            plainTextArea.addEventListener('input', handlePlainTextChange);
+            htmlEntitiesArea.addEventListener('input', handleEntitiesTextChange);
+        }
+
+        // Toggle switch functionality
+        function setupToggleSwitch() {
+            const toggle = liveUpdateToggle;
+            const dot = toggle.nextElementSibling.querySelector('.dot');
+            const bg = toggle.nextElementSibling.querySelector('.block');
+            
+            toggle.addEventListener('change', () => {
+                if (toggle.checked) {
+                    dot.style.transform = 'translateX(1.5rem)';
+                    bg.style.backgroundColor = '#3b82f6';
+                } else {
+                    dot.style.transform = 'translateX(0)';
+                    bg.style.backgroundColor = '#6b7280';
+                }
+            });
+        }
+
+        // Copy to clipboard functionality
+        async function copyToClipboard(text, button) {
+            try {
+                await navigator.clipboard.writeText(text);
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check mr-2"></i>Copied!';
+                button.classList.add('bg-green-600');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.classList.remove('bg-green-600');
+                }, 2000);
+            } catch (err) {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-check mr-2"></i>Copied!';
+                button.classList.add('bg-green-600');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalHTML;
+                    button.classList.remove('bg-green-600');
+                }, 2000);
+            }
+        }
+
+        // Event listeners
+        encodeBtn.addEventListener('click', handleEncode);
+        decodeBtn.addEventListener('click', handleDecode);
+        
+        // Clear buttons
+        clearPlainBtn.addEventListener('click', () => {
+            plainTextArea.value = '';
+            updateCharacterCounts();
+        });
+        
+        clearEntitiesBtn.addEventListener('click', () => {
+            htmlEntitiesArea.value = '';
+            updateCharacterCounts();
+        });
+        
+        // Copy buttons
+        copyPlainBtn.addEventListener('click', () => {
+            copyToClipboard(plainTextArea.value, copyPlainBtn);
+        });
+        
+        copyEntitiesBtn.addEventListener('click', () => {
+            copyToClipboard(htmlEntitiesArea.value, copyEntitiesBtn);
+        });
+
+        // Character count updates
+        plainTextArea.addEventListener('input', updateCharacterCounts);
+        htmlEntitiesArea.addEventListener('input', updateCharacterCounts);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + Enter to encode
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                if (document.activeElement === plainTextArea) {
+                    handleEncode();
+                } else if (document.activeElement === htmlEntitiesArea) {
+                    handleDecode();
+                }
+            }
+            
+            // Ctrl/Cmd + Shift + C to copy current textarea content
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'C') {
+                e.preventDefault();
+                if (document.activeElement === plainTextArea) {
+                    copyToClipboard(plainTextArea.value, copyPlainBtn);
+                } else if (document.activeElement === htmlEntitiesArea) {
+                    copyToClipboard(htmlEntitiesArea.value, copyEntitiesBtn);
+                }
+            }
+        });
+
+        // Initialize
+        setupLiveUpdate();
+        setupToggleSwitch();
+        updateCharacterCounts();
+
+        // Add sample text on load for demonstration
+        window.addEventListener('load', () => {
+            plainTextArea.value = `<div class="example">
+    <h1>Hello & Welcome!</h1>
+    <p>This is a "test" with special characters: < > & ' "</p>
+    <span>Price: $100 €50 £30</span>
+</div>`;
+            updateCharacterCounts();
+        });
+
+        // Add some interactive visual feedback
+        function addRippleEffect(button, e) {
+            const ripple = document.createElement('span');
+            const rect = button.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.classList.add('ripple');
+            
+            const rippleCSS = `
+                .ripple {
+                    position: absolute;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.3);
+                    transform: scale(0);
+                    animation: ripple-animation 0.6s linear;
+                    pointer-events: none;
+                }
+                
+                @keyframes ripple-animation {
+                    to {
+                        transform: scale(4);
+                        opacity: 0;
+                    }
+                }
+            `;
+            
+            if (!document.querySelector('#ripple-styles')) {
+                const style = document.createElement('style');
+                style.id = 'ripple-styles';
+                style.textContent = rippleCSS;
+                document.head.appendChild(style);
+            }
+            
+            button.style.position = 'relative';
+            button.style.overflow = 'hidden';
+            button.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        }
+
+        // Add ripple effect to buttons
+        [encodeBtn, decodeBtn].forEach(button => {
+            button.addEventListener('click', (e) => {
+                addRippleEffect(button, e);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cron Job Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-900 text-white min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+                <i class="fas fa-clock mr-3"></i>Cron Job Generator
+            </h1>
+            <p class="text-dark-400">Create cron expressions with ease using intuitive dropdown menus</p>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Input Section -->
+            <div class="bg-dark-800 rounded-lg p-6 border border-dark-700">
+                <h2 class="text-xl font-semibold mb-4 flex items-center">
+                    <i class="fas fa-cog mr-2 text-blue-400"></i>Schedule Configuration
+                </h2>
+                
+                <!-- Cron Expression Inputs -->
+                <div class="space-y-4">
+                    <!-- Minute -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-dark-300">
+                            <i class="fas fa-stopwatch mr-1"></i>Minute (0-59)
+                        </label>
+                        <select id="minute" class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="*">Every minute (*)</option>
+                            <option value="0">00</option>
+                            <option value="15">15</option>
+                            <option value="30">30</option>
+                            <option value="45">45</option>
+                            <option value="*/5">Every 5 minutes (*/5)</option>
+                            <option value="*/10">Every 10 minutes (*/10)</option>
+                            <option value="*/15">Every 15 minutes (*/15)</option>
+                            <option value="*/30">Every 30 minutes (*/30)</option>
+                            <option value="custom">Custom...</option>
+                        </select>
+                        <input type="text" id="minute-custom" class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-white mt-2 hidden" placeholder="e.g., 0,15,30,45 or */10">
+                    </div>
+
+                    <!-- Hour -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-dark-300">
+                            <i class="fas fa-clock mr-1"></i>Hour (0-23)
+                        </label>
+                        <select id="hour" class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="*">Every hour (*)</option>
+                            <option value="0">00:00 (Midnight)</option>
+                            <option value="6">06:00 (6 AM)</option>
+                            <option value="9">09:00 (9 AM)</option>
+                            <option value="12">12:00 (Noon)</option>
+                            <option value="18">18:00 (6 PM)</option>
+                            <option value="*/2">Every 2 hours (*/2)</option>
+                            <option value="*/6">Every 6 hours (*/6)</option>
+                            <option value="*/12">Every 12 hours (*/12)</option>
+                            <option value="custom">Custom...</option>
+                        </select>
+                        <input type="text" id="hour-custom" class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-white mt-2 hidden" placeholder="e.g., 9,17 or */4">
+                    </div>
+
+                    <!-- Day of Month -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-dark-300">
+                            <i class="fas fa-calendar-day mr-1"></i>Day of Month (1-31)
+                        </label>
+                        <select id="day" class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="*">Every day (*)</option>
+                            <option value="1">1st</option>
+                            <option value="15">15th</option>
+                            <option value="*/2">Every 2 days (*/2)</option>
+                            <option value="*/7">Every 7 days (*/7)</option>
+                            <option value="1,15">1st and 15th (1,15)</option>
+                            <option value="custom">Custom...</option>
+                        </select>
+                        <input type="text" id="day-custom" class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-white mt-2 hidden" placeholder="e.g., 1,15 or */3">
+                    </div>
+
+                    <!-- Month -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-dark-300">
+                            <i class="fas fa-calendar mr-1"></i>Month (1-12)
+                        </label>
+                        <select id="month" class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="*">Every month (*)</option>
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4">April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                            <option value="*/3">Every 3 months (*/3)</option>
+                            <option value="*/6">Every 6 months (*/6)</option>
+                            <option value="custom">Custom...</option>
+                        </select>
+                        <input type="text" id="month-custom" class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-white mt-2 hidden" placeholder="e.g., 1,7 or */2">
+                    </div>
+
+                    <!-- Day of Week -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-dark-300">
+                            <i class="fas fa-calendar-week mr-1"></i>Day of Week (0-6, Sunday=0)
+                        </label>
+                        <select id="weekday" class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="*">Every day (*)</option>
+                            <option value="0">Sunday</option>
+                            <option value="1">Monday</option>
+                            <option value="2">Tuesday</option>
+                            <option value="3">Wednesday</option>
+                            <option value="4">Thursday</option>
+                            <option value="5">Friday</option>
+                            <option value="6">Saturday</option>
+                            <option value="1-5">Weekdays (1-5)</option>
+                            <option value="0,6">Weekends (0,6)</option>
+                            <option value="custom">Custom...</option>
+                        </select>
+                        <input type="text" id="weekday-custom" class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-white mt-2 hidden" placeholder="e.g., 1,3,5 or 0-6">
+                    </div>
+
+                    <!-- Command Input -->
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-dark-300">
+                            <i class="fas fa-terminal mr-1"></i>Command to Execute
+                        </label>
+                        <input type="text" id="command" class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="/usr/bin/php /path/to/script.php" value="/usr/bin/php /path/to/script.php">
+                    </div>
+                </div>
+
+                <!-- Quick Presets -->
+                <div class="mt-6">
+                    <h3 class="text-lg font-medium mb-3 text-dark-300">Quick Presets</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setPreset('0 0 * * *')" class="bg-blue-600 hover:bg-blue-700 px-3 py-2 rounded text-sm transition-colors">
+                            <i class="fas fa-moon mr-1"></i>Daily at Midnight
+                        </button>
+                        <button onclick="setPreset('0 9 * * 1-5')" class="bg-green-600 hover:bg-green-700 px-3 py-2 rounded text-sm transition-colors">
+                            <i class="fas fa-briefcase mr-1"></i>Weekdays at 9 AM
+                        </button>
+                        <button onclick="setPreset('0 */6 * * *')" class="bg-purple-600 hover:bg-purple-700 px-3 py-2 rounded text-sm transition-colors">
+                            <i class="fas fa-sync mr-1"></i>Every 6 Hours
+                        </button>
+                        <button onclick="setPreset('0 0 1 * *')" class="bg-orange-600 hover:bg-orange-700 px-3 py-2 rounded text-sm transition-colors">
+                            <i class="fas fa-calendar-alt mr-1"></i>Monthly
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output Section -->
+            <div class="bg-dark-800 rounded-lg p-6 border border-dark-700">
+                <h2 class="text-xl font-semibold mb-4 flex items-center">
+                    <i class="fas fa-code mr-2 text-green-400"></i>Generated Output
+                </h2>
+
+                <!-- Cron Expression -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2 text-dark-300">Cron Expression</label>
+                    <div class="relative">
+                        <input type="text" id="cron-output" readonly class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-green-400 font-mono text-lg focus:ring-2 focus:ring-green-500" value="* * * * *">
+                        <button onclick="copyCron()" class="absolute right-2 top-1/2 transform -translate-y-1/2 text-dark-400 hover:text-white transition-colors">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Human Readable Description -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2 text-dark-300">Schedule Description</label>
+                    <div class="bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-blue-300" id="description">
+                        At every minute
+                    </div>
+                </div>
+
+                <!-- Full Cron Job Command -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2 text-dark-300">Complete Cron Job</label>
+                    <div class="relative">
+                        <textarea id="full-command" readonly class="w-full bg-dark-700 border border-dark-600 rounded-md px-3 py-2 text-yellow-300 font-mono text-sm h-20 resize-none focus:ring-2 focus:ring-yellow-500">* * * * * /usr/bin/php /path/to/script.php</textarea>
+                        <button onclick="copyFullCommand()" class="absolute right-2 top-2 text-dark-400 hover:text-white transition-colors">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Copy Buttons -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="copyCron()" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded transition-colors flex items-center justify-center">
+                        <i class="fas fa-copy mr-2"></i>Copy Cron
+                    </button>
+                    <button onclick="copyFullCommand()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded transition-colors flex items-center justify-center">
+                        <i class="fas fa-clipboard mr-2"></i>Copy Full Command
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reference Section -->
+        <div class="mt-8 bg-dark-800 rounded-lg p-6 border border-dark-700">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+                <i class="fas fa-info-circle mr-2 text-yellow-400"></i>Cron Expression Reference
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="font-medium mb-2 text-dark-300">Field Format</h3>
+                    <div class="text-sm space-y-1 text-dark-400">
+                        <div><code class="bg-dark-700 px-2 py-1 rounded text-green-400">* * * * *</code></div>
+                        <div>│ │ │ │ │</div>
+                        <div>│ │ │ │ └─ Day of Week (0-6)</div>
+                        <div>│ │ │ └─── Month (1-12)</div>
+                        <div>│ │ └───── Day of Month (1-31)</div>
+                        <div>│ └─────── Hour (0-23)</div>
+                        <div>└───────── Minute (0-59)</div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-medium mb-2 text-dark-300">Special Characters</h3>
+                    <div class="text-sm space-y-1 text-dark-400">
+                        <div><code class="bg-dark-700 px-2 py-1 rounded text-yellow-400">*</code> Any value</div>
+                        <div><code class="bg-dark-700 px-2 py-1 rounded text-yellow-400">,</code> Value list separator</div>
+                        <div><code class="bg-dark-700 px-2 py-1 rounded text-yellow-400">-</code> Range of values</div>
+                        <div><code class="bg-dark-700 px-2 py-1 rounded text-yellow-400">/</code> Step values</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded-md shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+            <i class="fas fa-check mr-2"></i>Copied to clipboard!
+        </div>
+    </div>
+
+    <script>
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add event listeners to all select elements
+            const selects = ['minute', 'hour', 'day', 'month', 'weekday'];
+            selects.forEach(id => {
+                document.getElementById(id).addEventListener('change', handleSelectChange);
+            });
+
+            // Add event listener to command input
+            document.getElementById('command').addEventListener('input', updateOutput);
+
+            // Add event listeners to custom inputs
+            document.getElementById('minute-custom').addEventListener('input', updateOutput);
+            document.getElementById('hour-custom').addEventListener('input', updateOutput);
+            document.getElementById('day-custom').addEventListener('input', updateOutput);
+            document.getElementById('month-custom').addEventListener('input', updateOutput);
+            document.getElementById('weekday-custom').addEventListener('input', updateOutput);
+
+            // Generate initial output
+            updateOutput();
+        });
+
+        // Handle select dropdown changes
+        function handleSelectChange(event) {
+            const selectId = event.target.id;
+            const customInputId = selectId + '-custom';
+            const customInput = document.getElementById(customInputId);
+
+            if (event.target.value === 'custom') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+                customInput.value = '';
+            }
+
+            updateOutput();
+        }
+
+        // Get the current value for a cron field
+        function getFieldValue(fieldName) {
+            const select = document.getElementById(fieldName);
+            const customInput = document.getElementById(fieldName + '-custom');
+            
+            if (select.value === 'custom' && customInput.value.trim()) {
+                return customInput.value.trim();
+            }
+            return select.value;
+        }
+
+        // Generate cron expression
+        function generateCronExpression() {
+            const minute = getFieldValue('minute');
+            const hour = getFieldValue('hour');
+            const day = getFieldValue('day');
+            const month = getFieldValue('month');
+            const weekday = getFieldValue('weekday');
+
+            return `${minute} ${hour} ${day} ${month} ${weekday}`;
+        }
+
+        // Generate human-readable description
+        function generateDescription(cronExpression) {
+            const [minute, hour, day, month, weekday] = cronExpression.split(' ');
+            let description = 'At ';
+
+            // Handle minute
+            if (minute === '*') {
+                description += 'every minute';
+            } else if (minute.includes('*/')) {
+                const interval = minute.split('/')[1];
+                description += `every ${interval} minutes`;
+            } else if (minute.includes(',')) {
+                description += `minute ${minute}`;
+            } else if (minute === '0') {
+                description += 'the top of the hour';
+            } else {
+                description += `minute ${minute}`;
+            }
+
+            // Handle hour
+            if (hour !== '*') {
+                if (hour.includes('*/')) {
+                    const interval = hour.split('/')[1];
+                    if (minute === '*' || minute.includes('*/')) {
+                        description = `Every ${interval} hours`;
+                    } else {
+                        description += `, every ${interval} hours`;
+                    }
+                } else if (hour.includes(',')) {
+                    description += ` of hours ${hour}`;
+                } else {
+                    const hourNum = parseInt(hour);
+                    const time12 = formatTime12Hour(hourNum);
+                    if (minute === '0' || (minute !== '*' && !minute.includes('*/'))) {
+                        description = `At ${time12}`;
+                    } else {
+                        description += ` of ${time12}`;
+                    }
+                }
+            }
+
+            // Handle day of month
+            if (day !== '*') {
+                if (day.includes('*/')) {
+                    const interval = day.split('/')[1];
+                    description += `, every ${interval} days`;
+                } else if (day.includes(',')) {
+                    description += `, on days ${day} of the month`;
+                } else {
+                    description += `, on the ${getOrdinal(day)} day of the month`;
+                }
+            }
+
+            // Handle month
+            if (month !== '*') {
+                if (month.includes('*/')) {
+                    const interval = month.split('/')[1];
+                    description += `, every ${interval} months`;
+                } else if (month.includes(',')) {
+                    const monthNames = month.split(',').map(m => getMonthName(parseInt(m))).join(', ');
+                    description += `, in ${monthNames}`;
+                } else {
+                    description += `, in ${getMonthName(parseInt(month))}`;
+                }
+            }
+
+            // Handle day of week
+            if (weekday !== '*') {
+                if (weekday === '1-5') {
+                    description += ', on weekdays';
+                } else if (weekday === '0,6') {
+                    description += ', on weekends';
+                } else if (weekday.includes(',')) {
+                    const dayNames = weekday.split(',').map(d => getDayName(parseInt(d))).join(', ');
+                    description += `, on ${dayNames}`;
+                } else if (weekday.includes('-')) {
+                    const [start, end] = weekday.split('-');
+                    description += `, from ${getDayName(parseInt(start))} to ${getDayName(parseInt(end))}`;
+                } else {
+                    description += `, on ${getDayName(parseInt(weekday))}`;
+                }
+            }
+
+            return description.charAt(0).toUpperCase() + description.slice(1);
+        }
+
+        // Helper functions
+        function formatTime12Hour(hour) {
+            const period = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
+            return `${displayHour}:00 ${period}`;
+        }
+
+        function getOrdinal(num) {
+            const n = parseInt(num);
+            const suffixes = ['th', 'st', 'nd', 'rd'];
+            const v = n % 100;
+            return n + (suffixes[(v - 20) % 10] || suffixes[v] || suffixes[0]);
+        }
+
+        function getMonthName(month) {
+            const months = ['', 'January', 'February', 'March', 'April', 'May', 'June',
+                          'July', 'August', 'September', 'October', 'November', 'December'];
+            return months[month];
+        }
+
+        function getDayName(day) {
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            return days[day];
+        }
+
+        // Update all outputs
+        function updateOutput() {
+            const cronExpression = generateCronExpression();
+            const description = generateDescription(cronExpression);
+            const command = document.getElementById('command').value;
+            const fullCommand = `${cronExpression} ${command}`;
+
+            document.getElementById('cron-output').value = cronExpression;
+            document.getElementById('description').textContent = description;
+            document.getElementById('full-command').value = fullCommand;
+        }
+
+        // Set preset configurations
+        function setPreset(cronExpression) {
+            const [minute, hour, day, month, weekday] = cronExpression.split(' ');
+            
+            // Reset all custom inputs
+            ['minute', 'hour', 'day', 'month', 'weekday'].forEach(field => {
+                const customInput = document.getElementById(field + '-custom');
+                customInput.classList.add('hidden');
+                customInput.value = '';
+            });
+
+            // Set select values
+            setSelectValue('minute', minute);
+            setSelectValue('hour', hour);
+            setSelectValue('day', day);
+            setSelectValue('month', month);
+            setSelectValue('weekday', weekday);
+
+            updateOutput();
+        }
+
+        // Helper function to set select value or use custom
+        function setSelectValue(fieldName, value) {
+            const select = document.getElementById(fieldName);
+            const options = Array.from(select.options).map(opt => opt.value);
+            
+            if (options.includes(value)) {
+                select.value = value;
+            } else {
+                select.value = 'custom';
+                const customInput = document.getElementById(fieldName + '-custom');
+                customInput.classList.remove('hidden');
+                customInput.value = value;
+            }
+        }
+
+        // Copy functions
+        function copyCron() {
+            const cronOutput = document.getElementById('cron-output');
+            cronOutput.select();
+            cronOutput.setSelectionRange(0, 99999); // For mobile devices
+            navigator.clipboard.writeText(cronOutput.value).then(() => {
+                showToast();
+            });
+        }
+
+        function copyFullCommand() {
+            const fullCommand = document.getElementById('full-command');
+            fullCommand.select();
+            fullCommand.setSelectionRange(0, 99999); // For mobile devices
+            navigator.clipboard.writeText(fullCommand.value).then(() => {
+                showToast();
+            });
+        }
+
+        // Show toast notification
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-x-full');
+            toast.classList.add('translate-x-0');
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-x-0');
+                toast.classList.add('translate-x-full');
+            }, 2000);
+        }
+
+        // Add some common preset buttons functionality
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey || event.metaKey) {
+                if (event.key === 'c' && (event.target.id === 'cron-output' || event.target.id === 'full-command')) {
+                    showToast();
+                }
+            }
+        });
+    </script>
+
+    <style>
+        /* Custom scrollbar for webkit browsers */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Smooth transitions for all interactive elements */
+        select, input, button {
+            transition: all 0.2s ease-in-out;
+        }
+
+        /* Focus styles */
+        select:focus, input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Hover effects for buttons */
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Animation for the gradient text */
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .bg-gradient-to-r {
+            background-size: 200% 200%;
+            animation: gradient 3s ease infinite;
+        }
+    </style>
+</body>
+</html>
